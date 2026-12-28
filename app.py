@@ -10,6 +10,7 @@ from ai_helpers import make_questions, score_interview
 from avatar import create_interviewer, get_conversation_text, get_minutes_left
 from auth import render_login, render_signup
 from utils import clean_one_line, read_resume
+from landing import render_landing
 
 st.set_page_config(
     page_title="AI Interviewer",
@@ -23,6 +24,9 @@ if view == "login":
     st.stop()
 if view == "signup":
     render_signup()
+    st.stop()
+if view != "interview":
+    render_landing()
     st.stop()
 if (
     st.query_params.get("demo") != "1"
