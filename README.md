@@ -61,10 +61,7 @@ Then run:
 [start command]
 ```
 
-## 📸 Screenshots
 
-<!-- Save an image as assets/demo.png, then remove these comment marks -->
-<!-- ![Demo](assets/demo.png) -->
 
 ---
 
