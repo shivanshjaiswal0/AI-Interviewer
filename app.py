@@ -8,6 +8,7 @@ import streamlit.components.v1 as components
 
 from ai_helpers import make_questions, score_interview
 from avatar import create_interviewer, get_conversation_text, get_minutes_left
+from auth import render_login, render_signup
 from utils import clean_one_line, read_resume
 
 st.set_page_config(
@@ -15,6 +16,20 @@ st.set_page_config(
     layout="centered",
 )
 
+
+view = st.query_params.get("view")
+if view == "login":
+    render_login()
+    st.stop()
+if view == "signup":
+    render_signup()
+    st.stop()
+if (
+    st.query_params.get("demo") != "1"
+    and not st.session_state.get("authenticated_email")
+):
+    render_login()
+    st.stop()
 
 PRIYA_AVATAR = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
 <defs><linearGradient id="pg" x1="0" y1="0" x2="1" y2="1">
@@ -204,6 +219,40 @@ def initialise_session():
     if "step" not in st.session_state:
         clear_session()
 
+
+def show_topbar():
+    # Card header: brand on the left, account chip on the right, actions in the same strip.
+    account_email = st.session_state.get("authenticated_email")
+    with st.container(key="cardhead"):
+        st.markdown(
+            f"""
+            <div class="card-head">
+                <div class="brand">
+                    <span class="brand-mark">
+                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <path d="M7.5 7.5h9v9h-9z" stroke="white" stroke-width="1.7"/>
+                            <path d="M12 3v4.5M12 16.5V21M3 12h4.5M16.5 12H21" stroke="white" stroke-width="1.7" stroke-linecap="round"/>
+                            <circle cx="12" cy="12" r="2" fill="white"/>
+                        </svg>
+                    </span>
+                    <span><strong>AI Interviewer</strong><small><i></i>PRIYA IS ONLINE</small></span>
+                </div>
+                <div class="chip"><span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round">
+                        <circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></svg></span>{account_email or "Guest demo"}</div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+        if account_email:
+            _, logout = st.columns([3.9, 1])
+            with logout:
+                if st.button("Log out", use_container_width=True, key="topbar_logout"):
+                    clear_session()
+                    st.session_state.pop("authenticated_email", None)
+                    st.query_params.clear()
+                    st.query_params["view"] = "login"
+                    st.rerun()
 
 
 def show_hero():
@@ -579,6 +628,7 @@ def show_scorecard_screen():
 
 initialise_session()
 apply_dashboard_styles()
+show_topbar()
 
 if st.session_state.step == "name":
     show_name_screen()
